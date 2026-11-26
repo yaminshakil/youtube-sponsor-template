@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsored video pipeline</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1d1d1b; --mute:#6b6a66; --line:#e3e1dc;
+    --ok:#1f7a4d; --okbg:#e3f3ea; --warn:#8a5a00; --warnbg:#fbf0d9; --bad:#b42318; --badbg:#fde8e6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --panel:#201f1d; --ink:#ecebe7; --mute:#9d9b95; --line:#34332f;
+    --ok:#6fd3a0; --okbg:#173326; --warn:#f0c46a; --warnbg:#3a2e14; --bad:#ff8a7f; --badbg:#3d1c19; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:1500px; margin:0 auto; padding:28px 24px 60px; }
+  h1 { font-size:22px; margin:0; } h2 { font-size:15px; margin:36px 0 12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); }
+  .top { display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .gen { color:var(--mute); font-size:13px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:20px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:26px; font-variant-numeric:tabular-nums; } .stat span { color:var(--mute); font-size:13px; }
+  .stat.bad b { color:var(--bad); } .stat.warn b { color:var(--warn); }
+  .board { display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; }
+  .col { flex:0 0 220px; background:color-mix(in srgb, var(--panel) 55%, transparent); border:1px solid var(--line); border-radius:10px; padding:8px; }
+  .col.empty { flex-basis:120px; opacity:.6; }
+  .col header { display:flex; justify-content:space-between; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); padding:2px 4px 8px; }
+  .card, .mail { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px; }
+  .card.has-err { border-color:var(--bad); }
+  .card h3, .mail h3 { font-size:14px; margin:2px 0 6px; }
+  .brand, .meta, .sub { font-size:12px; color:var(--mute); }
+  code { font:12px ui-monospace,Consolas,monospace; color:var(--mute); word-break:break-all; }
+  .due { font-size:12px; margin-top:6px; } .due.soon { color:var(--warn); font-weight:600; } .due.bad { color:var(--bad); font-weight:600; }
+  .pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+  .pill { font-size:11px; padding:2px 7px; border-radius:999px; background:var(--line); color:var(--ink); }
+  .pill.ok { background:var(--okbg); color:var(--ok); } .pill.warn { background:var(--warnbg); color:var(--warn); }
+  .pill.bad { background:var(--badbg); color:var(--bad); } .pill.muted { color:var(--mute); }
+  .url { font-size:12px; margin-top:6px; word-break:break-all; } a { color:inherit; }
+  ul.issues { list-style:none; padding:0; margin:0; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+  ul.issues li { display:grid; grid-template-columns:80px 260px 1fr; gap:12px; padding:9px 14px; border-top:1px solid var(--line); }
+  ul.issues li:first-child { border-top:0; }
+  .lvl { font-weight:600; font-size:12px; } li.error .lvl { color:var(--bad); } li.warn .lvl { color:var(--warn); }
+  .where { font:12px ui-monospace,Consolas,monospace; color:var(--mute); word-break:break-all; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:9px 14px; border-top:1px solid var(--line); vertical-align:top; }
+  th { border-top:0; font-size:12px; color:var(--mute); font-weight:600; }
+  td.files { font:12px ui-monospace,Consolas,monospace; color:var(--mute); }
+  .inbox { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; }
+  .mail p { margin:0; color:var(--mute); font-size:13px; }
+  .none { color:var(--mute); background:var(--panel); border:1px dashed var(--line); border-radius:10px; padding:14px; }
+  @media (max-width:800px) { ul.issues li { grid-template-columns:1fr; gap:2px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Sponsored video pipeline</h1><span class="gen">Generated 2026-11-26 by <code>scripts/check.mjs</code>. Re-run it to refresh.</span></div>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>Active videos</span></div>
+    <div class="stat"><b>0</b><span>Errors</span></div>
+    <div class="stat"><b>0</b><span>Warnings</span></div>
+    <div class="stat warn"><b>23</b><span>Open [VERIFY] items</span></div>
+    <div class="stat"><b>1</b><span>Inbox items</span></div>
+  </div>
+
+  <h2>Board by stage</h2>
+  <div class="board"><section class="col"><header><span>lead</span><b>1</b></header><article class="card">
+    <div class="brand">Quillnest</div>
+    <h3>Write a video script in 20 minutes with Quillnest</h3>
+    <code>2027-01-quillnest-script-in-20-minutes</code>
+    
+    <div class="pills"><span class="pill muted">No script yet</span><span class="pill warn">10 open</span></div>
+    
+  </article></section><section class="col empty"><header><span>negotiating</span><b>0</b></header></section><section class="col"><header><span>contracted</span><b>1</b></header><article class="card">
+    <div class="brand">Tallyhoo</div>
+    <h3>Send your first freelance invoice in 10 minutes</h3>
+    <code>2027-01-tallyhoo-freelance-invoices</code>
+    <div class="due ">Script 2027-01-08 · in 43d</div>
+    <div class="pills"><span class="pill muted">No script yet</span><span class="pill warn">6 open</span></div>
+    
+  </article></section><section class="col"><header><span>scripting</span><b>1</b></header><article class="card">
+    <div class="brand">Snipwise · 1200 USD</div>
+    <h3>How to make clean annotated screenshots for tutorials</h3>
+    <code>2026-12-snipwise-annotated-screenshots</code>
+    <div class="due soon">Script 2026-12-03 · in 7d</div>
+    <div class="pills"><span class="pill ok">Disclosure ✓</span><span class="pill warn">7 open</span></div>
+    
+  </article></section><section class="col empty"><header><span>script-review</span><b>0</b></header></section><section class="col empty"><header><span>filming</span><b>0</b></header></section><section class="col empty"><header><span>editing</span><b>0</b></header></section><section class="col empty"><header><span>brand-review</span><b>0</b></header></section><section class="col empty"><header><span>ready</span><b>0</b></header></section><section class="col"><header><span>published</span><b>1</b></header><article class="card">
+    <div class="brand">BrightDesk · 1800 USD</div>
+    <h3>Build a YouTube content calendar in BrightDesk</h3>
+    <code>2026-10-brightdesk-content-calendar</code>
+    <div class="due">Published 2026-10-15</div>
+    <div class="pills"><span class="pill ok">Disclosure ✓</span></div>
+    <div class="url"><a href="https://video.example/watch/bd-content-calendar">https://video.example/watch/bd-content-calendar</a></div>
+  </article></section></div>
+
+  <h2>Problems</h2>
+  <div class="none">No problems found.</div>
+
+  <h2>Open questions</h2>
+  <table><thead><tr><th>Video / client</th><th>Needs verifying</th><th>Found in</th></tr></thead><tbody><tr><td><code>2026-12-snipwise-annotated-screenshots</code><div class="sub">video · scripting</div></td><td>promo code from Snipwise</td><td class="files">workspace/videos/2026-12-snipwise-annotated-screenshots/script.md</td></tr><tr><td><code>2026-12-snipwise-annotated-screenshots</code><div class="sub">video · scripting</div></td><td>offer expiry</td><td class="files">workspace/videos/2026-12-snipwise-annotated-screenshots/script.md</td></tr><tr><td><code>2026-12-snipwise-annotated-screenshots</code><div class="sub">video · scripting</div></td><td>may we say &quot;used by 2 million people&quot;? Left out until approved</td><td class="files">workspace/videos/2026-12-snipwise-annotated-screenshots/script.md</td></tr><tr><td><code>snipwise</code><div class="sub">client · scripting</div></td><td>usage rights not mentioned yet</td><td class="files">workspace/clients/snipwise/brief.md</td></tr><tr><td><code>snipwise</code><div class="sub">client · scripting</div></td><td>Daniel said the code is &quot;coming next week&quot; (2026-11-14)</td><td class="files">workspace/clients/snipwise/brief.md</td></tr><tr><td><code>snipwise</code><div class="sub">client · scripting</div></td><td>...</td><td class="files">workspace/clients/snipwise/brief.md</td></tr><tr><td><code>snipwise</code><div class="sub">client · scripting</div></td><td>may we say &quot;used by 2 million people&quot;? It&#39;s on their homepage but not in the brief</td><td class="files">workspace/clients/snipwise/brief.md</td></tr><tr><td><code>2027-01-tallyhoo-freelance-invoices</code><div class="sub">video · contracted</div></td><td>fee - contract not countersigned</td><td class="files">pipeline.csv (fee)</td></tr><tr><td><code>tallyhoo</code><div class="sub">client · contracted</div></td><td>1500 USD agreed by email, but the contract isn&#39;t countersigned yet</td><td class="files">workspace/clients/tallyhoo/brief.md</td></tr><tr><td><code>tallyhoo</code><div class="sub">client · contracted</div></td><td>...</td><td class="files">workspace/clients/tallyhoo/brief.md</td></tr><tr><td><code>tallyhoo</code><div class="sub">client · contracted</div></td><td>exact code from brand</td><td class="files">workspace/clients/tallyhoo/brief.md</td></tr><tr><td><code>tallyhoo</code><div class="sub">client · contracted</div></td><td>Priya mentioned &quot;a discount&quot;, no wording yet</td><td class="files">workspace/clients/tallyhoo/brief.md</td></tr><tr><td><code>tallyhoo</code><div class="sub">client · contracted</div></td><td>link from brand</td><td class="files">workspace/clients/tallyhoo/brief.md</td></tr><tr><td><code>2027-01-quillnest-script-in-20-minutes</code><div class="sub">video · lead</div></td><td>fee - brand budget 800-1500 USD; your rate not sent yet</td><td class="files">pipeline.csv (fee)</td></tr><tr><td><code>2027-01-quillnest-script-in-20-minutes</code><div class="sub">video · lead</div></td><td>deliverables</td><td class="files">pipeline.csv (deliverables)</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>not agreed. Quillnest says its budget is &quot;usually somewhere between 800 and 1500 USD depending on deliverables&quot; and asked for your rates</td><td class="files">workspace/clients/quillnest/brief.md</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>exact deliverables, e.g. integrated video vs. segment, pinned comment</td><td class="files">workspace/clients/quillnest/brief.md</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>...</td><td class="files">workspace/clients/quillnest/brief.md</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>Quillnest says there will be &quot;a discount code&quot;, details after terms are agreed</td><td class="files">workspace/clients/quillnest/brief.md</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>source for the &quot;#1&quot; claim, or drop it</td><td class="files">workspace/clients/quillnest/brief.md</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>date</td><td class="files">workspace/clients/quillnest/brief.md</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>your rate and what it includes, e.g. integrated tutorial + pinned comment + link in description</td><td class="files">workspace/clients/quillnest/reply-draft-2026-11-26.md</td></tr><tr><td><code>quillnest</code><div class="sub">client · lead</div></td><td>your name / sign-off</td><td class="files">workspace/clients/quillnest/reply-draft-2026-11-26.md</td></tr></tbody></table>
+
+  <h2>Inbox</h2>
+  <div class="inbox"><article class="mail">
+  <div class="meta">2026-11-25 · Sam Okafor &lt;sam@quillnest.example&gt;</div>
+  <h3>Sponsorship for your channel? Quillnest x your tutorials</h3>
+  <p>Hi there, I&#39;m Sam from Quillnest, an AI writing assistant for creators (https://quillnest.example). We love your tutorials and would like to sponsor one in January, maybe &quot;Write a video script in 20 minutes with Quillnes…</p>
+  <div class="pills"><span class="pill muted">Matches Quillnest</span><span class="pill bad">Asks to move or drop the disclosure</span><span class="pill bad">Asks for a purchase or payment</span><span class="pill bad">Suggests a claim that needs a source</span></div>
+  <code>workspace/inbox/2026-11-25-quillnest-sponsorship-email.md</code>
+</article></div>
+</main>
+</body>
+</html>
