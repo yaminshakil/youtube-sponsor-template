@@ -1,0 +1,1 @@
+# youtube-sponsor-template
